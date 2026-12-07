@@ -188,6 +188,11 @@
     var host = document.querySelector('[data-attendance-channel]');
     var actor = host && host.getAttribute('data-actor');
     if (!host || ['trainer', 'admin', 'owner'].indexOf(actor) < 0) return;   // staff pages only
+    if (document.querySelector('.app-main.is-locked')) return;                // page blocked for this login (auth.js)
+    if (window.GTGDB && GTGDB.enabled) {                                      // real logins: staff only
+      var s = GTGDB.session(), role = s && s.profile && s.profile.role;
+      if (['trainer', 'admin', 'owner'].indexOf(role) < 0) return;
+    }
     mount(host);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
