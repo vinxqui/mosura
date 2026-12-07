@@ -83,8 +83,22 @@
 
   function can(min) { return LEVELS[role] >= LEVELS[min]; }
 
+  // The role an admin / owner / trainer page belongs to. The menu on that page must never show a
+  // lower role (for example "Member" left over from an earlier login on this browser).
+  function pageFloor() {
+    var file = window.location.pathname.split('/').pop().toLowerCase();
+    if (/^owner|^edit-profile-owner/.test(file)) return 'owner';
+    if (/^admin|^edit-profile-admin/.test(file)) return 'admin';
+    if (/^trainer|^edit-profile-trainer/.test(file)) return 'trainer';
+    return null;
+  }
+  function shownRole() {
+    return pageFloor() || role;     // the page decides the label, not a leftover login from another role
+  }
+
   function showRoleLabel() {
-    document.querySelectorAll('.settings-panel__profile-sub').forEach(function (p) { p.textContent = LABELS[role]; });
+    var label = LABELS[shownRole()];
+    document.querySelectorAll('.settings-panel__profile-sub').forEach(function (p) { p.textContent = label; });
   }
 
   /* ---------- locked page: show a blank screen (no warning message) ---------- */
@@ -136,5 +150,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyAccess);
   else applyAccess();
 
-  window.GTGAuth = { role: role, label: LABELS[role], can: can, guard: guard, apply: applyAccess };
+  window.GTGAuth = { role: role, label: LABELS[shownRole()], can: can, guard: guard, apply: applyAccess };
 })();

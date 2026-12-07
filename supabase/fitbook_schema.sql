@@ -106,12 +106,18 @@ insert into public.app_collection_rules (name, read_min, write_min) values
   ('gtg_member_progress',     'member',  'trainer'),
   ('gtg_member_notes',        'trainer', 'trainer'),
   ('gtg_employees',           'admin',   'admin'),
-  ('gtg_audit_v1',            'admin',   'member')    -- every login/logout is logged
+  ('gtg_audit_v1',            'admin',   'member'),   -- every login/logout is logged
+  ('gtg_audit_logs',          'admin',   'member'),
+  ('gtg_class_catalog',       'guest',   'admin'),
+  ('gtg_class_schedule_v1',   'guest',   'admin'),
+  ('gtg_attendance_channel_v1','member', 'member'),
+  ('gtg_synced_enrollments',  'admin',   'admin'),
+  ('gtg_attendance_qr',       'member',  'member')
 on conflict (name) do nothing;
 
 -- Members only see their own payments, enrollments and measurements.
 update public.app_collection_rules set own_only = true
- where name in ('gtg_payments', 'gtg_enrollments', 'gtg_member_measurements');
+ where name in ('gtg_payments', 'gtg_enrollments', 'gtg_member_measurements', 'gtg_attendance_qr');
 -- Members fill in their own measurements (earlier versions of this file had trainer).
 update public.app_collection_rules set write_min = 'member' where name = 'gtg_member_measurements';
 

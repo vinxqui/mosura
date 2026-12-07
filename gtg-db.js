@@ -42,7 +42,9 @@
     if (k.indexOf('gtg__') === 0 || k.indexOf('gtg-debug') === 0) return false;
     return !LOCAL_ONLY[k];
   }
-  function isPersonal(k) { return k.indexOf('gtg-profile-') === 0; }
+  // Keys that hold one person's own data: stored per user (collection name gets "@<user id>")
+  var PERSONAL = { gtg_attendance_v2: 1 };
+  function isPersonal(k) { return k.indexOf('gtg-profile-') === 0 || !!PERSONAL[k]; }
   // Database name of a localStorage key ("personal" keys get the user id added)
   function collectionOf(k) {
     if (!isPersonal(k)) return k;
@@ -436,6 +438,46 @@
     if (a && enabled) logout();
   }, true);
 
+  // Show the signed-in person's own name in the settings menu (the pages have a sample name written in).
+  // Runs while the page is still being read, so the page's own scripts already see the right name.
+  function myName() {
+    var s = getSession(), p = s && s.profile;
+    if (!p || !(p.first_name || p.last_name)) return '';
+    return [p.last_name, p.first_name].filter(Boolean).join(', ');
+  }
+  function showMyName() {
+    var full = myName();
+    if (!full) return;
+    document.querySelectorAll('.settings-panel__profile-name').forEach(function (el) {
+      if (el.textContent !== full) el.textContent = full;
+    });
+  }
+  if (enabled && myName() && window.MutationObserver) {
+    var nameWatch = new MutationObserver(showMyName);
+    nameWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('DOMContentLoaded', function () { showMyName(); nameWatch.disconnect(); });
+  }
+
+  // Load the latest copy of some lists again without reloading the page (used by the QR scanner).
+  function refresh(keys) {
+    if (!enabled) return Promise.resolve(false);
+    var s = getSession();
+    return fetch(BASE + '/rest/v1/rpc/app_dump', { method: 'POST', headers: headers(s && s.access_token), body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        if (!body || !body.collections) return false;
+        (keys || []).forEach(function (k) {
+          if (isPersonal(k) || !body.collections[k]) return;
+          var v = implode(body.collections[k]);
+          if (lget(k) === v) return;
+          lset(k, v);
+          try { window.dispatchEvent(new StorageEvent('storage', { key: k })); } catch (e) { /* old browser */ }
+        });
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
   window.GTGDB = {
     enabled: enabled,
     status: status,
@@ -445,6 +487,7 @@
     logout: logout,
     session: getSession,
     flush: flushAsync,
+    refresh: refresh,
     pending: function () { return readQueue().length; },
     dashboardFor: function (role) { return DASHBOARD[role] || 'memberdashboard.html'; }
   };

@@ -117,7 +117,7 @@
   font-size: 14px;
   color: #111;
 }
-textarea.tm-input { resize: vertical; }
+textarea.tm-input { resize: none; overflow-y: auto; height: 110px; }   /* fixed box that scrolls */
 .tm-input:focus-visible { outline: 2px solid var(--tm-navy); outline-offset: 1px; }
 
 .tm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -316,6 +316,7 @@ button.ab-cell:hover { filter: brightness(.97); }
     <ul class="app-nav">
       <li><a href="admindashboard.html">Dashboard</a></li>
       <li><a href="admincalendar.html">Calendar</a></li>
+      <li><a href="adminattendance.html">Attendance</a></li>
       <li><a href="adminmembermanagement.html">Members Management</a></li>
       <li><a href="adminclassmanagement.html">Class Management</a></li>
       <li class="is-active"><a href="admintrainermanagement.html" aria-current="page">Trainer Management</a></li>
@@ -774,5 +775,6 @@ button.ab-cell:hover { filter: brightness(.97); }
 })();
 </script>
 <script src="auth.js"></script>
+<script src="logout.js?v=1"></script>
 </body>
 </html>

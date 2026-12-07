@@ -48,3 +48,6 @@ update public.profiles set role = 'trainer' where email = 'person@example.com';
 * Members only see their own payments, enrollments and measurements, and cannot change anyone else's.
 * Admin pages need an admin or owner login; owner pages need the owner.
 * The `?role=` demo switch in `auth.js` turns itself off once `supabase-config.js` is filled in.
+
+## December 2026 update (attendance, schedule, member profiles)
+If the database was set up before this update, run **`supabase/update_attendance_schedule.sql`** once in the SQL Editor. It adds the access rules for the new lists (attendance log, class schedule, class list). New installs already get them from `fitbook_schema.sql`.
